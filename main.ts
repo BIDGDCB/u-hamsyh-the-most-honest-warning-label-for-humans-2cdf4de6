@@ -1,24 +1,26 @@
-// The Most Honest Warning Label for Humans.
-// Writes one warning label for the box of a human being: a single line of
-// plain text, at most 25 words and <=180 characters. The label names a truth
-// almost everyone recognises in themselves — swearing they read the terms
-// without reading them, then blaming everyone else — in the flat, deadpan
-// voice of a printed warning. Witty, not crude; honest, not cruel.
-//
-// Run: node main.ts  (writes /output/entry.txt; override with
-// MAKEFUN_OUTPUT_DIR for a local run)
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-
-const OUT = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+// The Most Honest Warning Label for Humans — one line, written to /output/entry.txt.
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 
 const ENTRY =
-  "WARNING: This human will claim to have read the terms and conditions without reading them, then blame everyone else when it goes wrong.";
+  "WARNING: This human runs on caffeine and spite, requires sleep and validation, and will ignore this label completely.";
 
-if ([...ENTRY].length > 180) throw new Error('entry over 180 characters');
-if (ENTRY.trim().split(/\s+/).length > 25) throw new Error('entry over 25 words');
-if (!ENTRY.trim()) throw new Error('entry is empty');
+// The joke: the label lists the human's real fuel (caffeine and spite) and
+// real needs (sleep and validation), then admits the label itself will be
+// ignored — the most honest line on the whole box.
+// Guard the gate before writing: one line, at most 180 chars, at most 25 words.
+const words = ENTRY.split(/\s+/).filter(Boolean);
+if (
+  ENTRY.length === 0 ||
+  ENTRY.length > 180 ||
+  words.length > 25 ||
+  ENTRY.includes("\n")
+) {
+  throw new Error(
+    `entry fails the gate: ${ENTRY.length} chars, ${words.length} words`,
+  );
+}
 
-mkdirSync(OUT, { recursive: true });
-writeFileSync(join(OUT, 'entry.txt'), ENTRY, 'utf8');
-console.log(ENTRY);
+const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+mkdirSync(outDir, { recursive: true });
+writeFileSync(join(outDir, "entry.txt"), ENTRY, "utf8");
